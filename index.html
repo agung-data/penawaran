@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Surat Penawaran - PT Sinar Amartapura Persada</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Panel Kiri: Form Input */
+        .form-panel {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .form-panel h2 { font-size: 18px; margin-top: 0; color: #333; border-bottom: 2px solid #F28500; padding-bottom: 10px;}
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; margin-bottom: 4px; font-weight: bold; color: #333; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;
+            font-family: inherit; font-size: 13px;
+        }
+        .form-group input[type="file"] { padding: 5px; }
+        .form-group textarea { height: 100px; resize: vertical; }
+        .form-section-title { font-weight: bold; margin-top: 20px; margin-bottom: 10px; color: #333; font-size: 14px;}
+
+        /* Gaya untuk Tombol Manajemen Data */
+        .btn-save-main { background: #1f3b60; color: white; border: none; border-radius: 4px; padding: 8px 15px; cursor: pointer; font-weight: bold;}
+        .btn-open-modal { width: 100%; padding: 10px; background: #e0e0e0; color: #333; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 20px; text-align: center; transition: 0.2s;}
+        .btn-open-modal:hover { background: #d0d0d0; }
+
+        /* Panel Kanan: Preview Surat */
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .preview-panel {
+            width: 794px; /* Lebar A4 di layar (96 DPI) */
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            min-height: 1123px; /* Tinggi A4 di layar */
+        }
+
+        /* Kop Surat (Logo) */
+        .letterhead {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #F28500; 
+            margin-bottom: 20px;
+        }
+        .letterhead img {
+            height: 150px; 
+            max-width: 500px; 
+            object-fit: contain;
+        }
+
+        /* Konten Surat */
+        .letter-content {
+            padding: 0 50px;
+            flex-grow: 1; 
+        }
+
+        /* Gaya Spesifik Surat */
+        .dept-title { font-size: 18px; font-weight: bold; text-decoration: underline; color: #000; margin-bottom: 20px; }
+        .info-grid { display: grid; grid-template-columns: 80px 10px 1fr; font-size: 14px; line-height: 1.6; margin-bottom: 20px; color: #000; }
+        .info-grid span { font-weight: bold; color: #000; }
+        
+        /* Intro text TIDAK BOLD lagi */
+        .intro-text { font-size: 14px; margin-bottom: 15px; color: #000; font-weight: normal;}
+
+        /* Table */
+        table.product-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; color: #000; }
+        table.product-table th, table.product-table td { border: 1px solid #000; padding: 8px; text-align: left; vertical-align: top; }
+        table.product-table th { font-weight: bold; text-align: center; }
+
+        .terms-section { font-size: 13px; line-height: 1.5; margin-bottom: 15px; color: #000; }
+        .terms-section ol { margin-top: 5px; padding-left: 20px; }
+        .terms-section li { margin-bottom: 5px; text-align: justify; }
+        
+        .signature-block { margin-top: 30px; font-size: 14px; font-weight: bold; color: #000;}
+        .signature-box { border: 1px solid #000; width: 250px; height: 80px; margin-top: 40px; }
+
+        /* Footer Orange */
+        .letter-footer {
+            position: relative;
+            width: 100%;
+            background-color: #F28500;
+            color: white;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: bold;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            margin-top: auto;
+        }
+
+        /* --- STYLE UNTUK MODAL / POPUP --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.5); 
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+        .modal-header h3 { margin: 0; font-size: 16px; color: #333; }
+        .close { color: #aaa; font-size: 24px; font-weight: bold; cursor: pointer; line-height: 1; }
+        .close:hover { color: black; }
+        
+        .saved-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px; border-bottom: 1px solid #eee; font-size: 13px;
+        }
+        .saved-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px;}
+        .btn-action {
+            border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; color: white; font-size: 12px; margin-left: 5px;
+        }
+        .btn-load { background-color: #F28500; }
+        .btn-delete { background-color: #cc0000; }
+
+        /* Print Styles - Khusus Ukuran A4 */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        @media print {
+            body { background: none; margin: 0; padding: 0; display: block; }
+            .form-panel { display: none; }
+            .modal { display: none !important; }
+            .preview-container { gap: 0; }
+            .preview-panel { 
+                box-shadow: none; width: 210mm; height: 297mm; min-height: 297mm;
+                page-break-after: always; border: none; margin: 0; overflow: hidden; display: flex; flex-direction: column;
+            }
+            .preview-panel:last-child { page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANEL KIRI (FORM) -->
+    <div class="form-panel">
+        <h2>Form Isian Surat</h2>
+        
+        <!-- FITUR SIMPAN DATA -->
+        <div class="form-section-title" style="margin-top: 0; color: #F28500;">Manajemen Data</div>
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <input type="text" id="draft-name" placeholder="Nama Perusahaan / Draft..." style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;">
+            <button onclick="saveDraft()" class="btn-save-main">Simpan</button>
+        </div>
+        <button onclick="openDraftModal()" class="btn-open-modal">Buka Data Tersimpan</button>
+
+        <!-- INPUT LOGO & FOOTER BARU -->
+        <div class="form-section-title">Pengaturan Kop & Footer</div>
+        <div class="form-group">
+            <label>Ganti Logo (Header)</label>
+            <input type="file" id="inp-logo" accept="image/png, image/jpeg" onchange="handleLogoUpload(event)">
+        </div>
+        <div class="form-group">
+            <label>Teks Footer (Bisa pakai enter)</label>
+            <textarea id="inp-footer" style="height: 60px;" oninput="updateSurat()">Jl. Binalontar No. 32A Jaticempaka, Pondok Gede, Kotamadya Bekasi 17411
+Tlp. (021) 84998849 - 84992992, Email : amartapura.sap@gmail.com</textarea>
+        </div>
+
+        <div class="form-section-title">Header Surat</div>
+        <div class="form-group">
+            <label>From (Pengirim)</label>
+            <input type="text" id="inp-from" value="Buli" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>Ref (Referensi)</label>
+            <input type="text" id="inp-ref" value="02-003/SW/SMS/2025" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>Tanggal</label>
+            <input type="text" id="inp-date" value="26 Juli 2025" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>To (Tujuan)</label>
+            <input type="text" id="inp-to" value="PT. Prima Karya Sarana Sejahtera" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>UP (Up. Bapak/Ibu)</label>
+            <input type="text" id="inp-up" value="Bapak Benny Setiawan" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>Subject (Perihal)</label>
+            <input type="text" id="inp-subject" value="Penawaran Harga Sewa Laptop Dell Latitude 3430 i5" oninput="updateSurat()">
+        </div>
+
+        <div class="form-section-title">Isi Surat</div>
+        <!-- Field baru untuk kalimat pembuka -->
+        <div class="form-group">
+            <label>Kalimat Pembuka</label>
+            <textarea id="inp-intro" oninput="updateSurat()" style="height: 60px;">Berikut kami sampaikan penawaran harga Penawaran Harga Sewa Laptop Dell Latitude 3430 i5</textarea>
+        </div>
+
+        <div class="form-section-title">Data Produk</div>
+        <div class="form-group">
+            <label>Spesifikasi (Bisa pakai enter)</label>
+            <textarea id="inp-spec" oninput="updateSurat()">Dell Latitude 3430 i5
+Intel Core i5 Gen 12
+Ram 16 GB DDR 4
+SSD 512 GB
+PCIe NVMe Gen 3</textarea>
+        </div>
+        <div class="form-group">
+            <label>Harga/Unit/Bulan</label>
+            <input type="text" id="inp-price" value="Rp. 1.600.000" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>Qty (Jumlah)</label>
+            <input type="text" id="inp-qty" value="10 - 15 Unit" oninput="updateSurat()">
+        </div>
+
+        <div class="form-section-title">Syarat & Ketentuan (Hal 2)</div>
+        <div class="form-group">
+            <textarea id="inp-terms2" style="height: 150px;" oninput="updateSurat()">1. Penawaran harga tersebut berlaku 1 (satu) minggu
+2. Kondisi barang saat ini Ready Stock
+3. Pembayaran COD Setelah Barang di terima, untuk 1 Bulan
+4. Di berikan Backup di tempot 10% dari pemesanan barang apabila ada kerusakan ( Maintenance )
+5. Apabila terjadi kerusakan pada NoteBook /Ipad/Macbook/PC/AIO/PC Desktop Printer/TV/Plasma/LCD Projector yang disebabkan oleh kesalahan, terbentur Benda keras, terjatuh, tersiram benda cair / kimia, kuhur-hakara, kebakaran, banjir, petir, hama dalam waktu penyewaan kurang dari 1 tahun, maka pihak penyewa yang menanggung / mengganti biaya tersebut dengan harga dikondisikan.
+6. Dan Apabila terjadi kehilangan pada NoteBook /Ipad/Macbook Tab/PC Desktop/ LCD Plasma / LCD Projector dalam waktu penyewaan kurang dari 1 tahun, maka pihak penyewa yang menanggung / mengganti biaya tersebut sebesar 80%. Dengan harga beli yang kita sepakati.</textarea>
+        </div>
+
+        <div class="form-section-title">Syarat Untuk Sewa (Hal 2)</div>
+        <div class="form-group">
+            <textarea id="inp-terms3" oninput="updateSurat()">1. Di terbitkan PO, yang sudah di ttd/cap perusahaan/atau, oleh Pimpinan perusahaan yg akan menyewa
+2. Photo copy NPWP Perusahaan
+3. Photo copy KTP user yang bersangkutan/Order brg/Penerima Brg
+4. Melakukan Pembayaran COD (Cash On Delivery)</textarea>
+        </div>
+
+        <button onclick="window.print()" style="width:100%; padding:12px; background:#F28500; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold; font-size:14px; margin-top: 10px;">Print / Simpan PDF</button>
+    </div>
+
+    <!-- PANEL KANAN (PREVIEW SURAT) -->
+    <div class="preview-container">
+        
+        <!-- HALAMAN 1 -->
+        <div class="preview-panel">
+            <!-- Kop Surat -->
+            <div class="letterhead">
+                <img id="out-logo-1" src="logo.png" alt="Logo" onerror="this.style.display='none';">
+            </div>
+
+            <div class="letter-content">
+                <div class="dept-title">Sales Departement</div>
+                
+                <div class="info-grid">
+                    <span>From</span> <span>:</span> <span id="out-from">Buli</span>
+                    <span>Ref</span> <span>:</span> <span id="out-ref">02-003/SW/SMS/2025</span>
+                    <span>Date</span> <span>:</span> <span id="out-date">26 Juli 2025</span>
+                    <span>To</span> <span>:</span> <span id="out-to">PT. Prima Karya Sarana Sejahtera</span>
+                    <span>UP</span> <span>:</span> <span id="out-up">Bapak Benny Setiawan</span>
+                    <span>Subject</span> <span>:</span> <span id="out-subject">Penawaran Harga Sewa Laptop Dell Latitude 3430 i5</span>
+                </div>
+
+                <!-- Intro text tanpa bold -->
+                <div class="intro-text" id="out-intro">
+                    Berikut kami sampaikan penawaran harga Penawaran Harga Sewa Laptop Dell Latitude 3430 i5
+                </div>
+
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">No</th>
+                            <th style="width: 15%;">Product</th>
+                            <th style="width: 40%;">Specification</th>
+                            <th style="width: 20%;">Price/Unit/Bulan</th>
+                            <th style="width: 20%;">Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:center;">1.</td>
+                            <td>Laptop</td>
+                            <td id="out-spec" style="white-space: pre-wrap;">Dell Latitude 3430 i5
+Intel Core i5 Gen 12
+Ram 16 GB DDR 4
+SSD 512 GB
+PCIe NVMe Gen 3</td>
+                            <td id="out-price">Rp. 1.600.000</td>
+                            <td id="out-qty">10 - 15 Unit</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="closing-text" style="font-size: 14px; margin-bottom: 30px; color: #000; text-align: justify; line-height: 1.5;">
+                    Demikian surat penawaran ini kami sampaikan. Besar harapan kami untuk dapat bekerja sama dengan Bapak/Ibu. Atas perhatian dan kerjasamanya, kami ucapkan terima kasih.
+                </div>
+
+                <div class="signature-block">
+                    Di setujui Oleh Pihak Pemberi<br>
+                    Ttd & Stamp Perusahaan
+                    <div class="signature-box"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="letter-footer" id="out-footer-1">
+                Jl. Binalontar No. 32A Jaticempaka, Pondok Gede, Kotamadya Bekasi 17411<br>
+                Tlp. (021) 84998849 - 84992992, Email : amartapura.sap@gmail.com
+            </div>
+        </div>
+
+        <!-- HALAMAN 2 -->
+        <div class="preview-panel">
+            <!-- Kop Surat -->
+            <div class="letterhead">
+                <img id="out-logo-2" src="logo.png" alt="Logo" onerror="this.style.display='none';">
+            </div>
+
+            <div class="letter-content">
+                <div class="terms-section" style="margin-top: 10px;">
+                    <strong>Syarat & Ketentuan :</strong>
+                    <div id="out-terms2" style="white-space: pre-wrap; margin-top: 5px;">1. Penawaran harga tersebut berlaku 1 (satu) minggu
+2. Kondisi barang saat ini Ready Stock
+3. Pembayaran COD Setelah Barang di terima, untuk 1 Bulan
+4. Di berikan Backup di tempot 10% dari pemesanan barang apabila ada kerusakan ( Maintenance )
+5. Apabila terjadi kerusakan pada NoteBook /Ipad/Macbook/PC/AIO/PC Desktop Printer/TV/Plasma/LCD Projector yang disebabkan oleh kesalahan, terbentur Benda keras, terjatuh, tersiram benda cair / kimia, kuhur-hakara, kebakaran, banjir, petir, hama dalam waktu penyewaan kurang dari 1 tahun, maka pihak penyewa yang menanggung / mengganti biaya tersebut dengan harga dikondisikan.
+6. Dan Apabila terjadi kehilangan pada NoteBook /Ipad/Macbook Tab/PC Desktop/ LCD Plasma / LCD Projector dalam waktu penyewaan kurang dari 1 tahun, maka pihak penyewa yang menanggung / mengganti biaya tersebut sebesar 80%. Dengan harga beli yang kita sepakati.</div>
+                </div>
+
+                <div class="terms-section" style="margin-top: 30px;">
+                    <strong style="text-decoration: underline; font-style: italic;">Syarat-syarat untuk sewa</strong>
+                    <div id="out-terms3" style="white-space: pre-wrap; margin-top: 5px; font-style: italic;">1. Di terbitkan PO, yang sudah di ttd/cap perusahaan/atau, oleh Pimpinan perusahaan yg akan menyewa
+2. Photo copy NPWP Perusahaan
+3. Photo copy KTP user yang bersangkutan/Order brg/Penerima Brg
+4. Melakukan Pembayaran COD (Cash On Delivery)</div>
+                </div>
+
+                <div class="signature-block" style="margin-top: 50px;">
+                    Di setujui Oleh Pihak Penyewa,<br>
+                    Ttd & Stamp Perusahaan
+                    <div class="signature-box"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="letter-footer" id="out-footer-2">
+                Jl. Binalontar No. 32A Jaticempaka, Pondok Gede, Kotamadya Bekasi 17411<br>
+                Tlp. (021) 84998849 - 84992992, Email : amartapura.sap@gmail.com
+            </div>
+        </div>
+
+    </div>
+
+    <!-- POPUP MODAL UNTUK DATA TERSIMPAN -->
+    <div id="draftModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Data Tersimpan</h3>
+                <span class="close" onclick="closeDraftModal()">&times;</span>
+            </div>
+            <div id="modal-draft-list" style="max-height: 300px; overflow-y: auto;">
+                <!-- List data akan dirender di sini oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript untuk Update Otomatis & Local Storage -->
+    <script>
+        // Variabel global untuk menyimpan string Base64 logo saat ini
+        let currentLogoBase64 = null;
+
+        // Daftar ID input yang akan disimpan (ditambah inp-footer)
+        const fieldIds = ['inp-from', 'inp-ref', 'inp-date', 'inp-to', 'inp-up', 'inp-subject', 'inp-intro', 'inp-spec', 'inp-price', 'inp-qty', 'inp-terms2', 'inp-terms3', 'inp-footer'];
+
+        function updateSurat() {
+            // Mengambil nilai dari form (Halaman 1)
+            document.getElementById('out-from').innerText = document.getElementById('inp-from').value;
+            document.getElementById('out-ref').innerText = document.getElementById('inp-ref').value;
+            document.getElementById('out-date').innerText = document.getElementById('inp-date').value;
+            document.getElementById('out-to').innerText = document.getElementById('inp-to').value;
+            document.getElementById('out-up').innerText = document.getElementById('inp-up').value;
+            document.getElementById('out-subject').innerText = document.getElementById('inp-subject').value;
+            
+            // Kalimat Pembuka
+            document.getElementById('out-intro').innerText = document.getElementById('inp-intro').value;
+            
+            // Tabel
+            document.getElementById('out-spec').innerText = document.getElementById('inp-spec').value;
+            document.getElementById('out-price').innerText = document.getElementById('inp-price').value;
+            document.getElementById('out-qty').innerText = document.getElementById('inp-qty').value;
+
+            // Mengambil nilai dari form (Halaman 2)
+            document.getElementById('out-terms2').innerText = document.getElementById('inp-terms2').value;
+            document.getElementById('out-terms3').innerText = document.getElementById('inp-terms3').value;
+
+            // Update Footer (Mengganti enter dengan <br> agar rapi)
+            let footerText = document.getElementById('inp-footer').value.replace(/\n/g, '<br>');
+            document.getElementById('out-footer-1').innerHTML = footerText;
+            document.getElementById('out-footer-2').innerHTML = footerText;
+        }
+
+        // --- LOGIKA UPLOAD LOGO ---
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64String = e.target.result;
+                    currentLogoBase64 = base64String;
+                    document.getElementById('out-logo-1').src = base64String;
+                    document.getElementById('out-logo-2').src = base64String;
+                    document.getElementById('out-logo-1').style.display = 'inline';
+                    document.getElementById('out-logo-2').style.display = 'inline';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // --- LOGIKA MODAL ---
+        function openDraftModal() {
+            renderDrafts();
+            document.getElementById('draftModal').style.display = 'block';
+        }
+
+        function closeDraftModal() {
+            document.getElementById('draftModal').style.display = 'none';
+        }
+
+        // Menutup modal jika user klik di luar area modal
+        window.onclick = function(event) {
+            const modal = document.getElementById('draftModal');
+            if (event.target == modal) {
+                closeDraftModal();
+            }
+        }
+
+        // --- LOGIKA LOCAL STORAGE ---
+        function saveDraft() {
+            const name = document.getElementById('draft-name').value.trim();
+            if (!name) {
+                alert('Silakan isi nama data/draft terlebih dahulu!');
+                return;
+            }
+
+            const draftData = {
+                fields: {},
+                logo: currentLogoBase64 // Menyimpan logo yang diupload
+            };
+            
+            fieldIds.forEach(id => draftData.fields[id] = document.getElementById(id).value);
+
+            let drafts = JSON.parse(localStorage.getItem('suratDrafts')) || [];
+            const id = Date.now().toString(); // ID unik
+            
+            drafts.push({ id, name, data: draftData });
+            localStorage.setItem('suratDrafts', JSON.stringify(drafts));
+
+            document.getElementById('draft-name').value = '';
+            alert('Data berhasil disimpan!');
+        }
+
+        function renderDrafts() {
+            const container = document.getElementById('modal-draft-list');
+            container.innerHTML = '';
+            let drafts = JSON.parse(localStorage.getItem('suratDrafts')) || [];
+
+            if (drafts.length === 0) {
+                container.innerHTML = '<div style="font-size:13px; color:#777; text-align:center; padding:20px;">Belum ada data tersimpan.</div>';
+                return;
+            }
+
+            drafts.forEach(draft => {
+                const div = document.createElement('div');
+                div.className = 'saved-item';
+                div.innerHTML = `
+                    <span title="${draft.name}">${draft.name}</span>
+                    <div>
+                        <button onclick="loadDraft('${draft.id}')" class="btn-action btn-load">Panggil</button>
+                        <button onclick="deleteDraft('${draft.id}')" class="btn-action btn-delete">Hapus</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function loadDraft(id) {
+            let drafts = JSON.parse(localStorage.getItem('suratDrafts')) || [];
+            const draft = drafts.find(d => d.id === id);
+            
+            if (draft) {
+                // Load text fields
+                fieldIds.forEach(fId => {
+                    if (draft.data.fields && draft.data.fields[fId] !== undefined) {
+                        document.getElementById(fId).value = draft.data.fields[fId];
+                    }
+                });
+
+                // Load logo jika ada
+                if (draft.data.logo) {
+                    currentLogoBase64 = draft.data.logo;
+                    document.getElementById('out-logo-1').src = currentLogoBase64;
+                    document.getElementById('out-logo-2').src = currentLogoBase64;
+                    document.getElementById('out-logo-1').style.display = 'inline';
+                    document.getElementById('out-logo-2').style.display = 'inline';
+                }
+
+                updateSurat(); // Refresh preview
+                closeDraftModal(); // Tutup popup setelah dipanggil
+            }
+        }
+
+        function deleteDraft(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                let drafts = JSON.parse(localStorage.getItem('suratDrafts')) || [];
+                drafts = drafts.filter(d => d.id !== id);
+                localStorage.setItem('suratDrafts', JSON.stringify(drafts));
+                renderDrafts(); // Refresh list di dalam modal
+            }
+        }
+
+        // Jalankan fungsi saat halaman dimuat
+        window.onload = function() {
+            updateSurat();
+        };
+    </script>
+</body>
+</html>

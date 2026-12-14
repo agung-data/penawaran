@@ -31,7 +31,7 @@
         .form-panel h2 { font-size: 18px; margin-top: 0; color: #333; border-bottom: 2px solid #F28500; padding-bottom: 10px;}
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 12px; margin-bottom: 4px; font-weight: bold; color: #333; }
-        .form-group input, .form-group textarea {
+        .form-group input, .form-group textarea, .form-group select {
             width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;
             font-family: inherit; font-size: 13px;
         }
@@ -52,17 +52,22 @@
         }
         .preview-panel {
             width: 794px; /* Lebar A4 di layar (96 DPI) */
-            background: white;
+            background-color: white;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
             min-height: 1123px; /* Tinggi A4 di layar */
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
         /* Kop Surat (Logo) */
         .letterhead {
             text-align: center;
-            padding: 20px 0;
+            padding: 20px 50px; /* Padding kiri-kanan disamakan dengan .letter-content */
             border-bottom: 2px solid #F28500; 
             margin-bottom: 20px;
         }
@@ -164,6 +169,8 @@
             .preview-panel { 
                 box-shadow: none; width: 210mm; height: 297mm; min-height: 297mm;
                 page-break-after: always; border: none; margin: 0; overflow: hidden; display: flex; flex-direction: column;
+                background-size: cover; background-position: center; background-repeat: no-repeat;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
             .preview-panel:last-child { page-break-after: auto; }
         }
@@ -183,11 +190,33 @@
         </div>
         <button onclick="openDraftModal()" class="btn-open-modal">Buka Data Tersimpan</button>
 
-        <!-- INPUT LOGO & FOOTER BARU -->
+        <!-- INPUT LOGO, BACKGROUND & FOOTER -->
         <div class="form-section-title">Pengaturan Kop & Footer</div>
         <div class="form-group">
             <label>Ganti Logo (Header)</label>
             <input type="file" id="inp-logo" accept="image/png, image/jpeg" onchange="handleLogoUpload(event)">
+        </div>
+        <div class="form-group">
+            <label>Posisi Logo</label>
+            <select id="inp-logo-pos" onchange="updateSurat()">
+                <option value="center">Tengah</option>
+                <option value="left">Kiri</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Gunakan Garis Kop Surat</label>
+            <select id="inp-line-show" onchange="updateSurat()">
+                <option value="ya">Ya (Gunakan Garis)</option>
+                <option value="tidak">Tidak (Tanpa Garis)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Warna Garis Kop Surat</label>
+            <input type="color" id="inp-line-color" value="#f28500" oninput="updateSurat()">
+        </div>
+        <div class="form-group">
+            <label>Ganti Background (Full Halaman)</label>
+            <input type="file" id="inp-bg" accept="image/png, image/jpeg" onchange="handleBgUpload(event)">
         </div>
         <div class="form-group">
             <label>Teks Footer (Bisa pakai enter)</label>
@@ -222,7 +251,6 @@ Tlp. (021) 84998849 - 84992992, Email : amartapura.sap@gmail.com</textarea>
         </div>
 
         <div class="form-section-title">Isi Surat</div>
-        <!-- Field baru untuk kalimat pembuka -->
         <div class="form-group">
             <label>Kalimat Pembuka</label>
             <textarea id="inp-intro" oninput="updateSurat()" style="height: 60px;">Berikut kami sampaikan penawaran harga Penawaran Harga Sewa Laptop Dell Latitude 3430 i5</textarea>
@@ -394,11 +422,12 @@ PCIe NVMe Gen 3</td>
 
     <!-- JavaScript untuk Update Otomatis & Local Storage -->
     <script>
-        // Variabel global untuk menyimpan string Base64 logo saat ini
+        // Variabel global untuk menyimpan string Base64 logo & background saat ini
         let currentLogoBase64 = null;
+        let currentBgBase64 = null;
 
-        // Daftar ID input yang akan disimpan (ditambah inp-footer)
-        const fieldIds = ['inp-from', 'inp-ref', 'inp-date', 'inp-to', 'inp-up', 'inp-subject', 'inp-intro', 'inp-spec', 'inp-price', 'inp-qty', 'inp-terms2', 'inp-terms3', 'inp-footer'];
+        // Daftar ID input yang akan disimpan
+        const fieldIds = ['inp-from', 'inp-ref', 'inp-date', 'inp-to', 'inp-up', 'inp-subject', 'inp-intro', 'inp-spec', 'inp-price', 'inp-qty', 'inp-terms2', 'inp-terms3', 'inp-footer', 'inp-logo-pos', 'inp-line-show', 'inp-line-color'];
 
         function updateSurat() {
             // Mengambil nilai dari form (Halaman 1)
@@ -425,6 +454,16 @@ PCIe NVMe Gen 3</td>
             let footerText = document.getElementById('inp-footer').value.replace(/\n/g, '<br>');
             document.getElementById('out-footer-1').innerHTML = footerText;
             document.getElementById('out-footer-2').innerHTML = footerText;
+
+            // Update Pengaturan Kop Surat (Posisi Logo & Garis)
+            const logoPos = document.getElementById('inp-logo-pos').value;
+            const lineShow = document.getElementById('inp-line-show').value;
+            const lineColor = document.getElementById('inp-line-color').value;
+
+            document.querySelectorAll('.letterhead').forEach(head => {
+                head.style.textAlign = logoPos;
+                head.style.borderBottom = (lineShow === 'ya') ? `2px solid ${lineColor}` : '2px solid transparent';
+            });
         }
 
         // --- LOGIKA UPLOAD LOGO ---
@@ -439,6 +478,23 @@ PCIe NVMe Gen 3</td>
                     document.getElementById('out-logo-2').src = base64String;
                     document.getElementById('out-logo-1').style.display = 'inline';
                     document.getElementById('out-logo-2').style.display = 'inline';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // --- LOGIKA UPLOAD BACKGROUND ---
+        function handleBgUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64String = e.target.result;
+                    currentBgBase64 = base64String;
+                    const panels = document.querySelectorAll('.preview-panel');
+                    panels.forEach(panel => {
+                        panel.style.backgroundImage = `url(${base64String})`;
+                    });
                 };
                 reader.readAsDataURL(file);
             }
@@ -472,7 +528,8 @@ PCIe NVMe Gen 3</td>
 
             const draftData = {
                 fields: {},
-                logo: currentLogoBase64 // Menyimpan logo yang diupload
+                logo: currentLogoBase64,
+                bg: currentBgBase64 // Menyimpan background yang diupload
             };
             
             fieldIds.forEach(id => draftData.fields[id] = document.getElementById(id).value);
@@ -530,6 +587,15 @@ PCIe NVMe Gen 3</td>
                     document.getElementById('out-logo-2').src = currentLogoBase64;
                     document.getElementById('out-logo-1').style.display = 'inline';
                     document.getElementById('out-logo-2').style.display = 'inline';
+                }
+
+                // Load background jika ada
+                if (draft.data.bg) {
+                    currentBgBase64 = draft.data.bg;
+                    const panels = document.querySelectorAll('.preview-panel');
+                    panels.forEach(panel => {
+                        panel.style.backgroundImage = `url(${currentBgBase64})`;
+                    });
                 }
 
                 updateSurat(); // Refresh preview
